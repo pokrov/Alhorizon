@@ -1,0 +1,1 @@
+import type {Metadata} from 'next';import Diagnostic from '@/components/Diagnostic';export const metadata:Metadata={title:'Diagnostic IA gratuit',description:'Découvrez votre parcours de formation en intelligence artificielle grâce à un diagnostic personnalisé.',alternates:{canonical:'/diagnostic'}};export default function Page(){return <Diagnostic/>}

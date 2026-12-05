@@ -1,0 +1,1 @@
+import type {MetadataRoute} from 'next';export default function robots():MetadataRoute.Robots{const base=process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000';const production=process.env.NODE_ENV==='production'&&!base.includes('localhost');return {rules:production?{userAgent:'*',allow:'/',disallow:'/admin'}:{userAgent:'*',disallow:'/'},sitemap:base+'/sitemap.xml'}}

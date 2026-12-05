@@ -1,0 +1,37 @@
+# Rapport de vérification V1 — 5 décembre 2026
+
+## Réussis
+
+- TypeScript strict : `npm run typecheck`.
+- ESLint : `npm run lint`, aucune erreur ni avertissement après corrections.
+- Build de production Next.js 16.5.0 : `npm run build`.
+- Audit npm : 0 vulnérabilité après mise à jour.
+- Navigation et rendu : accueil, catalogue, fiche formation, diagnostic, préinscription, entreprises et administration à 1440, 1024, 768 et 390 px. 28 captures dans `screenshots/`, aucune réponse HTTP >= 400 ni débordement horizontal.
+- Catalogue : filtre de durée « 6 heures » renvoie deux formations.
+- Diagnostic : chemin complet jusqu’à la recommandation affichée.
+- Préinscription : les champs obligatoires empêchent un envoi vide.
+- Mobile : menu accessible, CTA d’en-tête masqué à 390 px, aucun débordement.
+- Sans Supabase : la route de contact retourne 503 avec un message explicite, sans simuler une sauvegarde.
+
+## Non exécutés faute de configuration externe
+
+- Authentification d’un administrateur réel et vérification RLS contre un projet Supabase connecté.
+- Persistance des formulaires en production, gestion des leads et export avec des données réelles.
+- Déploiement Netlify et test en environnement publié.
+- Mesures Lighthouse réelles.
+
+## Limitations connues à traiter avant lancement
+
+- Les formations et sessions publiées proviennent de Supabase lorsque configuré. Le mode local utilise les propositions du code. Le choix de formation dans le formulaire de préinscription utilise encore la liste initiale du code.
+- Le tableau d’administration permet de voir les données, changer le statut des leads, ajouter des notes, exporter les leads et publier ou dépublier les cours. La création et l’édition des cours ainsi que la création et le changement de statut des sessions sont disponibles. L’édition complète des sessions, l’historique de contact, les filtres avancés, les agrégations détaillées et les paramètres éditables restent à implémenter.
+- La politique de confidentialité et les mentions légales nécessitent une revue juridique et les informations réelles de l’exploitant.
+- Une protection renforcée contre les envois automatisés et des tests d’intégration avec Supabase sont recommandés avant ouverture publique.
+- L’image de stock doit être validée par le propriétaire du projet pour la publication.
+
+## Vérification supplémentaire — base locale du diagnostic
+
+- Mode SQLite explicite activé dans `.env.local` ; fichier privé `.data/ai-horizon.sqlite` ignoré par Git.
+- `POST /api/diagnostic` : HTTP 200, recommandation recalculée côté serveur et réponse enregistrée en base.
+- Interface : message « Votre diagnostic a été enregistré » affiché après soumission.
+- Vérification SQL : deux diagnostics de test présents, aucune fiche contact créée sans consentement ; les deux lignes de test ont été supprimées après vérification.
+- Le build, TypeScript et ESLint passent après cette modification.

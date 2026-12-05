@@ -1,0 +1,2 @@
+export const dynamic='force-dynamic';
+import type {Metadata} from 'next';import Catalog from '@/components/Catalog';import {publicCourses} from '@/lib/public-data';export const metadata:Metadata={title:'Formations en intelligence artificielle à Oujda',description:'Explorez les formations IA Horizon pour débutants, professionnels, entreprises et administrations.',alternates:{canonical:'/formations'}};export default async function Page(){return <Catalog courses={await publicCourses()}/>}

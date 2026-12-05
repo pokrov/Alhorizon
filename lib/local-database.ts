@@ -83,3 +83,5 @@ export function updateLocalLead(id:string,status:string,note:string){
   const result=localDb().prepare('update local_leads set status=?,note=? where id=?').run(status,note,id);
   return result.changes>0;
 }
+
+export function deleteLocalLead(id:string){return localDb().prepare('delete from local_leads where id=?').run(id).changes>0}

@@ -26,7 +26,7 @@ Aucune inscription administrateur publique n’existe. Vérifier l’accès à `
 
 ## Déploiement Netlify
 
-Configurer le projet sur Netlify avec `npm run build` et le plugin Next.js. Définir les quatre variables du fichier `.env.example`, dont l’URL publique définit les URL canoniques et le sitemap. Ne publier qu’après validation du contenu juridique, des coordonnées, des photographies et des parcours complets en environnement connecté.
+Configurer le projet sur Netlify avec `npm run build` et le plugin Next.js. Définir `AI_HORIZON_STORAGE=netlify`, `NEXT_PUBLIC_SITE_URL` et les variables administrateur décrites ci-dessous. Vérifier les parcours en ligne et faire réviser le contenu juridique avant lancement commercial.
 
 ## Statut de la V1
 
@@ -46,4 +46,10 @@ L’aperçu local enregistre les diagnostics, contacts, préinscriptions et dema
 
 Pour créer ou réinitialiser le compte administrateur local, définir temporairement `AI_HORIZON_ADMIN_INITIAL_PASSWORD` dans l’environnement du processus et exécuter `npm run admin:setup`. Le script hache le mot de passe dans SQLite et génère un secret de session dans `.env.local`. Ne pas placer le mot de passe dans un fichier suivi par Git. Le nom d’utilisateur par défaut est `admin`. La session dure huit heures.
 
-Ce mode est désactivé automatiquement sur Netlify. Pour un déploiement réel, configurer Supabase et appliquer la migration SQL. La base locale n’est pas synchronisée avec Supabase ; ne pas l’utiliser comme stockage de production.
+Le mode SQLite est désactivé automatiquement sur Netlify. Le site en ligne utilise Netlify Blobs lorsque `AI_HORIZON_STORAGE=netlify`. Les données SQLite ne sont pas synchronisées avec Netlify Blobs ni Supabase.
+
+## Hébergement Netlify
+
+Le site Netlify peut utiliser des stores Netlify Blobs privés pour les diagnostics, messages, préinscriptions et demandes d’organisations. Définir `AI_HORIZON_STORAGE=netlify`, `NEXT_PUBLIC_SITE_URL`, puis les quatre variables administrateur `AI_HORIZON_ADMIN_USERNAME`, `AI_HORIZON_ADMIN_PASSWORD_HASH`, `AI_HORIZON_ADMIN_PASSWORD_SALT` et `AI_HORIZON_ADMIN_SESSION_SECRET` dans les variables d’environnement Netlify. Les trois dernières doivent rester secrètes. Les stores sont propres au site et survivent aux déploiements. Le tableau `/admin` exige une session signée côté serveur.
+
+Netlify Blobs convient au faible volume initial des demandes. Le schéma Supabase reste disponible pour une migration vers la base relationnelle prévue, mais les données Netlify Blobs ne sont pas automatiquement synchronisées avec Supabase.

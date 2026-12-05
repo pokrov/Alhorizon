@@ -16,8 +16,8 @@
 ## Non exécutés faute de configuration externe
 
 - Authentification d’un administrateur réel et vérification RLS contre un projet Supabase connecté.
-- Persistance des formulaires en production, gestion des leads et export avec des données réelles.
-- Déploiement Netlify et test en environnement publié.
+- Persistance des formulaires avec des données réelles et contrôles administratifs sur un projet Supabase connecté.
+- Déploiement de production Netlify (les contrôles ci-dessous ont été effectués sur un brouillon).
 - Mesures Lighthouse réelles.
 
 ## Limitations connues à traiter avant lancement
@@ -39,3 +39,17 @@
 - Connexion administrateur locale : accès refusé sans session (API 403), connexion réussie avec le compte configuré, puis déconnexion vérifiée.
 - Contact, préinscription et demande d’organisation : réponses enregistrées dans SQLite ; un doublon récent renvoie 409.
 - Tableau local : affichage des demandes, accès au détail et déclenchement de l’export CSV vérifiés. Les données de test ont été supprimées.
+
+## Vérification Netlify Blobs (brouillon)
+
+- Formulaire de contact : HTTP 200 et stockage dans Netlify Blobs, puis suppression du test.
+- Diagnostic : HTTP 200, recommandation serveur correcte, puis suppression du test.
+- Administration : accès non connecté limité à la page de connexion ; connexion avec session signée et affichage du tableau vérifiés.
+- Le stockage est persistant entre les déploiements et n’utilise pas le fichier SQLite local.
+
+## Vérification Netlify du tableau administrateur
+
+- Déploiement brouillon : formulaire de contact et diagnostic enregistrés dans Netlify Blobs (HTTP 200).
+- Accès administrateur refusé sans connexion ; API privée renvoie HTTP 403 sans session.
+- Connexion, lecture d’une demande, changement de statut, ajout d’une note et suppression de la demande vérifiés dans le navigateur.
+- Données de test supprimées après vérification.

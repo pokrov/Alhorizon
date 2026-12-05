@@ -1,16 +1,16 @@
 import Link from 'next/link';
 import {admin,configured,service} from '@/lib/server';
 import {localDatabaseEnabled,localDashboard} from '@/lib/local-database';
-import {currentLocalAdmin} from '@/lib/local-auth';
+import {currentLocalAdmin} from '@/lib/local-auth';import {netlifyStorageEnabled,netlifyDashboard} from '@/lib/netlify-storage';
 import AdminPanel from '@/components/AdminPanel';
 import LocalAdminPanel from '@/components/LocalAdminPanel';
 export const dynamic='force-dynamic';
 export const metadata={title:'Administration',robots:{index:false,follow:false}};
 export default async function Page(){
   if(!configured){
-    if(!localDatabaseEnabled)return <section className="section"><div className="container"><h1 className="h2">Administration</h1><p className="mt-6 text-slate">Configurez la base locale ou Supabase pour activer le tableau de bord.</p></div></section>;
+    if(!localDatabaseEnabled&&!netlifyStorageEnabled)return <section className="section"><div className="container"><h1 className="h2">Administration</h1><p className="mt-6 text-slate">Configurez la base locale ou Supabase pour activer le tableau de bord.</p></div></section>;
     if(!await currentLocalAdmin())return <section className="section"><div className="container"><h1 className="h2">Accès administrateur</h1><p className="mt-6 mb-8 text-slate">Authentification requise.</p><Link className="btn btn-primary" href="/admin/login">Se connecter</Link></div></section>;
-    const data=localDashboard();return <LocalAdminPanel initialLeads={data.leads as Parameters<typeof LocalAdminPanel>[0]['initialLeads']} diagnostics={data.diagnostics as Parameters<typeof LocalAdminPanel>[0]['diagnostics']} counts={data.counts}/>;
+    const data=netlifyStorageEnabled?await netlifyDashboard():localDashboard();return <LocalAdminPanel storageLabel={netlifyStorageEnabled?'Netlify Blobs':'SQLite de cet ordinateur'} initialLeads={data.leads as Parameters<typeof LocalAdminPanel>[0]['initialLeads']} diagnostics={data.diagnostics as Parameters<typeof LocalAdminPanel>[0]['diagnostics']} counts={data.counts}/>;
   }
   const auth=await admin();if(!auth)return <section className="section"><div className="container"><h1 className="h2">Accès administrateur</h1><p className="mt-6 mb-8 text-slate">Authentification requise.</p><Link className="btn btn-primary" href="/admin/login">Se connecter</Link></div></section>;
   const db=service();const tables=['leads','diagnostic_responses','registrations','corporate_inquiries','courses','training_sessions'] as const;

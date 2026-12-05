@@ -11,7 +11,7 @@
 - Diagnostic : chemin complet jusqu’à la recommandation affichée.
 - Préinscription : les champs obligatoires empêchent un envoi vide.
 - Mobile : menu accessible, CTA d’en-tête masqué à 390 px, aucun débordement.
-- Sans Supabase : la route de contact retourne 503 avec un message explicite, sans simuler une sauvegarde.
+- Sans base configurée : la route de contact retourne 503 avec un message explicite. Avec SQLite activé, les demandes sont enregistrées localement.
 
 ## Non exécutés faute de configuration externe
 
@@ -28,10 +28,14 @@
 - Une protection renforcée contre les envois automatisés et des tests d’intégration avec Supabase sont recommandés avant ouverture publique.
 - L’image de stock doit être validée par le propriétaire du projet pour la publication.
 
-## Vérification supplémentaire — base locale du diagnostic
+## Vérification supplémentaire — base locale et administration
 
 - Mode SQLite explicite activé dans `.env.local` ; fichier privé `.data/ai-horizon.sqlite` ignoré par Git.
 - `POST /api/diagnostic` : HTTP 200, recommandation recalculée côté serveur et réponse enregistrée en base.
 - Interface : message « Votre diagnostic a été enregistré » affiché après soumission.
 - Vérification SQL : deux diagnostics de test présents, aucune fiche contact créée sans consentement ; les deux lignes de test ont été supprimées après vérification.
 - Le build, TypeScript et ESLint passent après cette modification.
+
+- Connexion administrateur locale : accès refusé sans session (API 403), connexion réussie avec le compte configuré, puis déconnexion vérifiée.
+- Contact, préinscription et demande d’organisation : réponses enregistrées dans SQLite ; un doublon récent renvoie 409.
+- Tableau local : affichage des demandes, accès au détail et déclenchement de l’export CSV vérifiés. Les données de test ont été supprimées.

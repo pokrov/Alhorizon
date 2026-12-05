@@ -1,6 +1,6 @@
 # AI Horizon
 
-Site Next.js 15 pour la formation pratique en intelligence artificielle à Oujda. Français en V1. Les routes et le contenu sont séparés pour faciliter une future localisation arabe (RTL) et anglaise.
+Site Next.js 16 pour la formation pratique en intelligence artificielle à Oujda. Français en V1. Les routes et le contenu sont séparés pour faciliter une future localisation arabe (RTL) et anglaise.
 
 ## Démarrage
 
@@ -10,7 +10,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Ouvrir http://localhost:3000. Sans Supabase, les pages et le diagnostic restent prévisualisables. Les formulaires affichent explicitement une erreur 503 et n’enregistrent rien.
+Ouvrir http://localhost:3000. Avec la base locale activée, les diagnostics, contacts, préinscriptions et demandes d’organisations sont réellement enregistrés dans SQLite. Sans aucune base configurée, les formulaires signalent une erreur 503.
 
 ## Supabase
 
@@ -30,7 +30,7 @@ Configurer le projet sur Netlify avec `npm run build` et le plugin Next.js. Déf
 
 ## Statut de la V1
 
-Le contenu public initial est défini dans `lib/data.ts`. Une fois Supabase configuré, le catalogue et les sessions publiques proviennent des données publiées en base. Les réponses des formulaires passent par des routes serveur validées ; les tables personnelles ne sont jamais ouvertes en lecture anonyme. Le tableau de bord exige un compte Auth avec profil administrateur. Les dates de session ne sont pas inventées.
+Le contenu public initial est défini dans `lib/data.ts`. Une fois Supabase configuré, le catalogue et les sessions publiques proviennent des données publiées en base. Les réponses des formulaires passent par des routes serveur validées ; les tables personnelles ne sont jamais ouvertes en lecture anonyme. Le tableau de bord Supabase exige un compte Auth avec profil administrateur. Les dates de session ne sont pas inventées.
 
 ## Vérifications
 
@@ -40,8 +40,10 @@ Le contenu public initial est défini dans `lib/data.ts`. Une fois Supabase conf
 
 La photographie de la page d’accueil est une image de stock provenant d’[Unsplash](https://unsplash.com/photos/people-sitting-near-table-with-laptop-1556761175-b413da4baf72), utilisée selon la [licence Unsplash](https://unsplash.com/license). Elle ne représente pas des participants d’AI Horizon.
 
-## Base locale du diagnostic
+## Base locale et administration
 
-L’aperçu local peut enregistrer les diagnostics dans SQLite sans Supabase. Définir `AI_HORIZON_LOCAL_DATABASE=1` dans `.env.local` puis redémarrer le serveur. Les réponses sont stockées dans `.data/ai-horizon.sqlite`, hors du dossier public et ignoré par Git. Les coordonnées ne sont conservées que si la personne coche le consentement et fournit un nom et un email. Aucun tableau d’administration local n’expose ces données.
+L’aperçu local enregistre les diagnostics, contacts, préinscriptions et demandes d’organisations dans SQLite sans Supabase. Définir `AI_HORIZON_LOCAL_DATABASE=1` dans `.env.local` puis redémarrer le serveur. Les réponses sont stockées dans `.data/ai-horizon.sqlite`, hors du dossier public et ignoré par Git. Les coordonnées du diagnostic ne sont conservées que si la personne coche le consentement et fournit un nom et un email. Le tableau local se trouve à `/admin` et nécessite une connexion.
+
+Pour créer ou réinitialiser le compte administrateur local, définir temporairement `AI_HORIZON_ADMIN_INITIAL_PASSWORD` dans l’environnement du processus et exécuter `npm run admin:setup`. Le script hache le mot de passe dans SQLite et génère un secret de session dans `.env.local`. Ne pas placer le mot de passe dans un fichier suivi par Git. Le nom d’utilisateur par défaut est `admin`. La session dure huit heures.
 
 Ce mode est désactivé automatiquement sur Netlify. Pour un déploiement réel, configurer Supabase et appliquer la migration SQL. La base locale n’est pas synchronisée avec Supabase ; ne pas l’utiliser comme stockage de production.

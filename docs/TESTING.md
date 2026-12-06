@@ -60,3 +60,9 @@
 - Connexion administrateur en ligne, enregistrement d’un message de contact, lecture, changement de statut et suppression du test : réussis.
 - `robots.txt` autorise le site public et exclut `/admin` ; l’en-tête `X-Robots-Tag` de `/admin` indique `noindex, nofollow`.
 - Aucun test Lighthouse ni test de Supabase connecté exécuté.
+
+## Accès direct au contact
+
+- Bandeau téléphonique et email, page Contact et pied de page vérifiés à 390, 768 et 1440 px.
+- Liens d’appel `tel:+212661107656`, email et WhatsApp `https://wa.me/212661107656` vérifiés sur l’accueil, le catalogue, le diagnostic et la page Contact.
+- Bouton WhatsApp flottant présent sur toutes ces routes, sans débordement horizontal.

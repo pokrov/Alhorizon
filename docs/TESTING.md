@@ -17,7 +17,6 @@
 
 - Authentification d’un administrateur réel et vérification RLS contre un projet Supabase connecté.
 - Persistance des formulaires avec des données réelles et contrôles administratifs sur un projet Supabase connecté.
-- Déploiement de production Netlify (les contrôles ci-dessous ont été effectués sur un brouillon).
 - Mesures Lighthouse réelles.
 
 ## Limitations connues à traiter avant lancement
@@ -53,3 +52,11 @@
 - Accès administrateur refusé sans connexion ; API privée renvoie HTTP 403 sans session.
 - Connexion, lecture d’une demande, changement de statut, ajout d’une note et suppression de la demande vérifiés dans le navigateur.
 - Données de test supprimées après vérification.
+
+## Vérification du site public Netlify
+
+- Publication depuis `main` : commit `00a5adf` observé sur `https://alhorizon.netlify.app`.
+- `/admin` : accès anonyme limité à la connexion, API privée HTTP 403 sans session.
+- Connexion administrateur en ligne, enregistrement d’un message de contact, lecture, changement de statut et suppression du test : réussis.
+- `robots.txt` autorise le site public et exclut `/admin` ; l’en-tête `X-Robots-Tag` de `/admin` indique `noindex, nofollow`.
+- Aucun test Lighthouse ni test de Supabase connecté exécuté.

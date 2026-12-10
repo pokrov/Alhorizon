@@ -15,3 +15,6 @@ Ne pas activer SQLite sur Netlify. Créer un environnement de staging, vérifier
 ## Vérification
 
 Exécuter `npm run build`, `npm run lint`, `npm run test:live`, `node scripts/test-live-browser.mjs`, `bash scripts/test-live-migration.sh` et `node scripts/load-live-local.mjs`. Les tests HTTP/navigateur créent une base SQLite temporaire ; le test de migration requiert PostgreSQL local. La charge locale ne valide pas la pile Netlify/Supabase.
+
+
+Pour les classes privées, PDF synchronisés et quiz dans la chronologie, utiliser désormais `/admin/live`. La configuration complète et l’association à l’administrateur unique sont documentées dans [SUPABASE_CLASSROOM_SETUP.md](SUPABASE_CLASSROOM_SETUP.md). Les anciennes adhésions d’organisation ne donnent plus accès à Live.

@@ -47,3 +47,29 @@ Tests réussis : lint, build Webpack, parcours navigateur Classroom avec éditio
 Netlify CLI connecté au site existant `alhorizon` (`6309c3a0-b1be-4ef6-b918-a2bf10d76d75`), URL `https://alhorizon.netlify.app`. Variables administrateur, stockage Netlify et URL présentes en production. Variables Supabase absentes : NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
 
 Déploiement bloqué : nouvelles classes encore SQLite ; adaptateur PostgreSQL/Storage/Reatime Classroom, PDF/slides et quiz dans la chronologie restent à terminer avant staging. Aucun test hébergé ni téléphone physique. Le QR localhost ne fonctionne pas sur données mobiles.
+
+
+## Mise à jour : PDF, slides et quiz dans Classroom
+
+Cette section remplace les limites correspondantes des bilans précédents.
+
+| Fonction | État actuel | Vérification |
+|---|---|---|
+| Import PDF privé, 3 Mo / 100 pages | Implémenté | Navigateur Chromium, rendu visuel mobile et projecteur |
+| Pages synchronisées, suivi, exploration des pages publiées | Implémenté | Navigateur, rafraîchissement et retour au suivi |
+| Autorisation serveur par page et téléchargement explicite | Implémenté | 403 sur page future, téléchargement interdit et support masqué après changement d’activité/fin |
+| Quiz existants dans la même chronologie et avec la même identité | Implémenté | Quiz et sondage en navigateur ; neuf formats par API Classroom |
+| Score serveur, échéance, doublons, correction et modération | Implémenté | API, navigateur et tests de régression historiques |
+| Stockage Classroom partagé PostgreSQL | Implémenté, non testé en ligne | Migration 003 et contrôle de révision testés sur PostgreSQL local |
+| Storage privé Supabase | Implémenté, non testé en ligne | Configuration bucket testée localement ; lecture/écriture hébergée non vérifiée |
+| Realtime Broadcast + récupération des événements manqués | Implémenté, non testé en ligne | Relecture locale vérifiée ; service Supabase hébergé absent |
+| Conservation des anciens cours/séances SQLite | Import local à la lecture | Tables sources laissées intactes ; script d’import Supabase fourni, pas exécuté en écriture |
+| Connexion administrateur Netlify existante après activation Supabase | Préservée dans le code | Association à l’unique profil admin ; chemin hébergé à vérifier en staging |
+
+Tests exécutés : `npm run build`, `npm run lint`, `npm run test:classroom`, `npm run test:live`, `bash scripts/test-classroom-migration.sh`, `npm audit --audit-level=moderate`. Ils passent. Le test API Classroom conserve les 100 participants et leurs 100 réponses simultanées en local ; ce n’est pas une mesure de capacité Supabase/Netlify. L’audit npm ne signale aucune vulnérabilité. Le build utilise Webpack.
+
+Le guide exact de configuration est `docs/SUPABASE_CLASSROOM_SETUP.md`. La migration est `supabase/migrations/003_classroom.sql`. Les scripts utilisent des bases temporaires. La migration 003 est testée avec un schéma Storage minimal local, pas avec le service Storage Supabase réel.
+
+Les PDF sont affichés par PDF.js, avec un worker local de la même version. La page projetée ne contient pas les contrôles administrateur ou les bonnes réponses avant révélation. Les quiz sont copiés dans l’instantané de classe au lancement ; les éditions ultérieures du quiz source ne modifient pas la séance en cours.
+
+Limites restantes : PPTX à convertir en PDF avant import ; pas de test sur téléphone physique ni de test hébergé ; traductions complètes, rapports/exports spécifiques Classroom et autres exigences du cahier des charges global ne sont pas tous réalisés. Les anciens exports quiz restent disponibles dans le module historique. Aucun déploiement public dans cette session. Le parcours média passe aussi sous WebKit 27.2 (automatisation, pas un iPhone physique). Les tests supplémentaires vérifient le refus d’import PDF invalide/non administrateur, le téléchargement complet explicitement autorisé, le maintien des permissions de la séance après édition du cours source, la pause/reprise du quiz et l’expiration serveur.

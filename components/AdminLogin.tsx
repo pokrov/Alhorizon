@@ -2,8 +2,8 @@
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {createBrowserClient} from '@supabase/ssr';
-export default function AdminLogin({destination}:{destination:string}){
-  const router=useRouter(),supabase=Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+export default function AdminLogin({destination,passwordMode=false}:{destination:string;passwordMode?:boolean}){
+  const router=useRouter(),supabase=!passwordMode&&Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   const [username,setUsername]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   async function submit(e:React.FormEvent){
     e.preventDefault();setBusy(true);setError('');

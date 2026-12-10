@@ -6,6 +6,8 @@ export function responseError(e:unknown){return e instanceof Error?e.message:'Er
 
 export async function liveTrainer(){
   if(!configured)return null;
+  const {currentLocalAdmin}=await import('./local-auth');
+  if(await currentLocalAdmin()){const {data,error}=await service().from('admin_profiles').select('id').limit(2);if(error||data?.length!==1)return null;return {id:data[0].id as string,isAdmin:true,organizationIds:[] as string[]}}
   const jar=await cookies();
   const client=createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,{cookies:{getAll(){return jar.getAll()},setAll(items){try{items.forEach(({name,value,options})=>jar.set(name,value,options))}catch{}}}});
   const {data:{user}}=await client.auth.getUser();if(!user)return null;

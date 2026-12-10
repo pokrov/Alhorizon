@@ -57,3 +57,11 @@ Netlify Blobs convient au faible volume initial des demandes. Le schéma Supabas
 ## Alhorizon Live
 
 Le mode local d’Alhorizon Live comprend le tableau de bord formateur, les quiz, neuf formats de question, la modération, les séances, les scores, les analyses et les exports CSV, XLSX et PDF. Un adaptateur Supabase est présent pour la base partagée et Realtime ; il n’a pas encore été vérifié en staging. Voir [docs/LIVE.md](docs/LIVE.md) pour la configuration et [l’état de livraison](docs/ALHORIZON_LIVE_RELEASE.md) avant tout déploiement.
+
+### PDF et quiz dans une classe privée
+
+Depuis `/admin/live`, créer ou modifier un cours, importer un PDF (3 Mo / 100 pages), ajouter une activité « Présentation PDF » et une activité « Quiz ou sondage » en sélectionnant un quiz publié. Une classe conserve sa propre copie du cours et des quiz. Les participants restent dans la même interface et conservent leur identité.
+
+Les pages PDF sont servies après autorisation, avec suivi du formateur ou exploration des pages publiées. Le stockage partagé PostgreSQL, Realtime et Storage est activé avec la configuration Supabase ; voir [le guide exact Supabase et Netlify](docs/SUPABASE_CLASSROOM_SETUP.md). Cette configuration hébergée reste à vérifier en staging.
+
+Vérifications : `npm run test:classroom`, `ALHORIZON_TEST_BROWSER=webkit node scripts/test-classroom-media.mjs`, `bash scripts/test-classroom-migration.sh` (après build ; PostgreSQL local requis pour la migration).

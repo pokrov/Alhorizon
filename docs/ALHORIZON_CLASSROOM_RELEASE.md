@@ -80,3 +80,16 @@ Limites restantes : PPTX à convertir en PDF avant import ; pas de test sur tél
 Le contexte Production Netlify ne contient toujours aucune des trois variables Supabase. L’API de quiz tentait le stockage SQLite indisponible et affichait une erreur générique. L’espace administrateur affiche désormais une page de configuration explicite, sans faux état « premier cours » ni action de création active. L’API quiz retourne 503 avec un message compréhensible.
 
 Vérifications : build et lint passent ; `node scripts/test-classroom-unconfigured.mjs` passe avec les mêmes modes de stockage que Netlify sans Supabase (test local), ainsi que le parcours de classe local. L’activation du stockage hébergé reste nécessaire ; cette correction ne configure pas Supabase.
+
+
+## Connexion Supabase hébergée vérifiée
+
+Projet Alhorizon `slfgksxaumxlfivkfram` (Ireland) connecté au site Netlify existant. Migrations 001-003 exécutées dans SQL Editor, droits explicites 004 appliqués, bucket `classroom-materials` privé, profil propriétaire unique associé à la connexion administrateur Netlify existante. Inscriptions Supabase publiques et anonymes désactivées ; Site URL : https://alhorizon.netlify.app.
+
+Les trois variables Supabase sont configurées dans Netlify ; la clé serveur est marquée secrète. Aucun secret n’est versionné. Les clés existantes compatibles avec le client installé sont utilisées ; prévoir leur migration vers les nouvelles clés avant le retrait des clés historiques annoncé par Supabase pour début 2027.
+
+Vérification hébergée effectuée sur le draft `6b1ae43cfacad9beb9c952d2` avec une configuration de session de test propre à ce draft (non destinée à la production). `scripts/test-classroom-hosted.mjs` passe : administrateur, création de quiz/cours, import PDF dans Storage, lecture des pages, suivi administrateur/participant/projecteur, exploration, retour au suivi, rafraîchissement, restriction des pages futures et téléchargements, quiz et sondage, score, doublons, confidentialité des réponses et fin de classe. Douze notifications Realtime reçues. Les pages publiques `/`, `/formations`, `/contact` et `/admin/login` répondent 200. Le parcours utilise Chromium avec tailles mobiles 375/390 ; pas de test sur téléphone physique ni de charge de 100 participants hébergés.
+
+Un premier draft sans build ne livrait pas les scripts Next.js correctement ; il n’a pas été publié. La vérification finale utilise un draft construit par l’intégration Netlify Next.js complète. Le script attend la confirmation du changement d’activité avant de vérifier les permissions, pour éviter un test en course avec la requête de contrôle.
+
+Le script `scripts/test-supabase-schema.sh` vérifie aussi l’ensemble 001-004 sur PostgreSQL local. Les cours de vérification technique créés pendant les tests sont identifiés par leur titre.

@@ -25,6 +25,7 @@ Faire une sauvegarde si le projet contient déjà des données. Dans SQL Editor,
 1. `supabase/migrations/001_initial.sql`
 2. `supabase/migrations/002_alhorizon_live.sql`
 3. `supabase/migrations/003_classroom.sql`
+4. `supabase/migrations/004_explicit_api_grants.sql`
 
 Sur un projet où 001/002 ont déjà été appliquées, ne pas les rejouer : appliquer uniquement les migrations manquantes. La migration 003 est additive et peut être rejouée. Elle ne supprime ni comptes, ni quiz, ni séances. Ne pas réinitialiser le projet.
 
@@ -130,3 +131,10 @@ Un QR contenant `localhost` n’est pas un test en ligne. L’URL du QR est cons
 - https://supabase.com/docs/guides/storage/buckets/fundamentals
 - https://supabase.com/docs/guides/storage/security/access-control
 - https://supabase.com/docs/guides/realtime/broadcast
+
+
+## Projet configuré
+
+Le projet Alhorizon créé dans l’organisation du propriétaire est `slfgksxaumxlfivkfram`, en région Ireland / eu-west-1. Les schémas 001/002/003 et les droits explicites de 004 ont été appliqués dans SQL Editor. Le bucket classroom-materials est privé. Un unique profil propriétaire a été associé à l’identité de l’administrateur Netlify ; l’identité Auth de propriété ne permet pas une connexion Supabase autonome (pas de nouveau mot de passe, connexion désactivée). La connexion existante du site reste utilisée. Les variables de connexion ont été ajoutées au site Netlify existant ; aucune valeur secrète n’est enregistrée dans Git.
+
+Les migrations ont été appliquées par SQL Editor ; le panneau « Last migration » peut rester vide, car il ne suit pas automatiquement les requêtes manuelles. Vérifier les tables et fonctions avant de rejouer 001/002.

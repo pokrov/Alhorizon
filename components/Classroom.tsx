@@ -39,6 +39,7 @@ export function ClassroomWorkspace() {
     [description, setDescription] = useState(""),
     [activities, setActivities] = useState<Course["activities"]>([]),
     [error, setError] = useState(""),
+    [uploadMessage, setUploadMessage] = useState(""),
     [busy, setBusy] = useState(false);
   const load = useCallback(
     () =>
@@ -59,6 +60,7 @@ export function ClassroomWorkspace() {
       .catch((e) => setError(e.message));
   }, [load]);
   async function upload(file: File) {
+    setUploadMessage("");
     if (!file.size || file.size > 3 * 1024 * 1024) {
       setError(`Le PDF « ${file.name} » fait ${(file.size / 1024 / 1024).toFixed(1)} Mo. Choisissez un PDF non vide de 3 Mo maximum, ou compressez-le avant de l’ajouter.`);
       return;
@@ -73,11 +75,19 @@ export function ClassroomWorkspace() {
         { method: "POST", body },
       );
       setMaterials((v) => [...v, m]);
+      addPdfActivity(m);
+      setUploadMessage(`« ${m.name} » importé (${m.pages} pages) et ajouté à la chronologie. Enregistrez le cours pour conserver cette activité.`);
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
+  }
+  function addPdfActivity(material: { id: string; name: string }) {
+    setActivities((v) => v.some((a) => a.type === "pdf" && a.materialId === material.id) ? v : [...v, {
+      id: crypto.randomUUID(), title: material.name.replace(/\.pdf$/i, "").trim().length >= 3 ? material.name.replace(/\.pdf$/i, "").slice(0, 160) : "Présentation PDF",
+      type: "pdf", content: "", materialId: material.id, download: false,
+    }]);
   }
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -107,6 +117,7 @@ export function ClassroomWorkspace() {
       setTitle("");
       setDescription("");
       setActivities([]);
+      setUploadMessage("");
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -182,12 +193,13 @@ export function ClassroomWorkspace() {
           </label>
           <div className="border p-5">
             <label className="block">
-              Ajouter un support PDF
+              <span className="block font-semibold mb-2">Ajouter un support PDF</span>
+              <span className="btn btn-outline">Importer un PDF</span>
               <input
                 type="file"
                 accept="application/pdf,.pdf"
                 disabled={busy}
-                className="field mt-2"
+                className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) void upload(file);
@@ -198,10 +210,15 @@ export function ClassroomWorkspace() {
             <p className="text-sm text-slate mt-2">
               PDF uniquement · 3 Mo maximum · 100 pages. Le support reste privé.
             </p>
+            <p role="status" className="text-sm mt-2 text-green-800">{uploadMessage}</p>
+            <p className="text-sm text-slate mt-3">PDF disponibles : ajoutez un support à la chronologie pour le présenter en classe.</p>
             {materials.map((m) => (
-              <p key={m.id} className="text-sm mt-2">
-                {m.name} · {m.pages} pages
-              </p>
+              <div key={m.id} className="text-sm mt-3 flex flex-wrap items-center justify-between gap-2">
+                <span>{m.name} · {m.pages} pages</span>
+                <button type="button" className="btn btn-outline" disabled={busy || activities.some((a) => a.type === "pdf" && a.materialId === m.id)} onClick={() => addPdfActivity(m)}>
+                  {activities.some((a) => a.type === "pdf" && a.materialId === m.id) ? "Ajouté au cours" : "Ajouter au cours"}
+                </button>
+              </div>
             ))}
           </div>
           <h3 className="font-semibold">Chronologie des activités</h3>

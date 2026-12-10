@@ -1,1 +1,3 @@
-import {NextResponse,type NextRequest} from 'next/server';export function proxy(req:NextRequest){const res=NextResponse.next();if(req.nextUrl.pathname.startsWith('/admin'))res.headers.set('X-Robots-Tag','noindex, nofollow');return res}export const config={matcher:['/admin/:path*']};
+import {NextResponse,type NextRequest} from 'next/server';
+export function proxy(req:NextRequest){const res=NextResponse.next();res.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');res.headers.set('Referrer-Policy','no-referrer');return res}
+export const config={matcher:['/admin/:path*','/class/:path*','/present/:path*','/live/:path*','/dashboard/live/:path*']};

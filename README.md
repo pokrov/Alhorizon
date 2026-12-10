@@ -53,3 +53,7 @@ Le mode SQLite est désactivé automatiquement sur Netlify. Le site en ligne uti
 Le site Netlify peut utiliser des stores Netlify Blobs privés pour les diagnostics, messages, préinscriptions et demandes d’organisations. Définir `AI_HORIZON_STORAGE=netlify`, `NEXT_PUBLIC_SITE_URL`, puis les quatre variables administrateur `AI_HORIZON_ADMIN_USERNAME`, `AI_HORIZON_ADMIN_PASSWORD_HASH`, `AI_HORIZON_ADMIN_PASSWORD_SALT` et `AI_HORIZON_ADMIN_SESSION_SECRET` dans les variables d’environnement Netlify. Les trois dernières doivent rester secrètes. Les stores sont propres au site et survivent aux déploiements. Le tableau `/admin` exige une session signée côté serveur.
 
 Netlify Blobs convient au faible volume initial des demandes. Le schéma Supabase reste disponible pour une migration vers la base relationnelle prévue, mais les données Netlify Blobs ne sont pas automatiquement synchronisées avec Supabase.
+
+## Alhorizon Live
+
+Le mode local d’Alhorizon Live comprend le tableau de bord formateur, les quiz, neuf formats de question, la modération, les séances, les scores, les analyses et les exports CSV, XLSX et PDF. Un adaptateur Supabase est présent pour la base partagée et Realtime ; il n’a pas encore été vérifié en staging. Voir [docs/LIVE.md](docs/LIVE.md) pour la configuration et [l’état de livraison](docs/ALHORIZON_LIVE_RELEASE.md) avant tout déploiement.

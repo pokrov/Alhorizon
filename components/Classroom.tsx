@@ -59,6 +59,10 @@ export function ClassroomWorkspace() {
       .catch((e) => setError(e.message));
   }, [load]);
   async function upload(file: File) {
+    if (!file.size || file.size > 3 * 1024 * 1024) {
+      setError(`Le PDF « ${file.name} » fait ${(file.size / 1024 / 1024).toFixed(1)} Mo. Choisissez un PDF non vide de 3 Mo maximum, ou compressez-le avant de l’ajouter.`);
+      return;
+    }
     setBusy(true);
     setError("");
     try {

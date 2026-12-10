@@ -28,6 +28,7 @@ function Brand() {
 export function ClassroomWorkspace() {
   const router = useRouter();
   const [courses, setCourses] = useState<Course[]>([]),
+    [loaded,setLoaded]=useState(false),
     [materials, setMaterials] = useState<
       { id: string; name: string; pages: number }[]
     >([]),
@@ -42,7 +43,7 @@ export function ClassroomWorkspace() {
   const load = useCallback(
     () =>
       liveRequest<{ courses: Course[] }>("/api/classroom/courses")
-        .then((r) => setCourses(r.courses))
+        .then((r) => {setCourses(r.courses);setLoaded(true);setError('')})
         .catch((e) => setError(e.message)),
     [],
   );
@@ -135,6 +136,7 @@ export function ClassroomWorkspace() {
         </div>
         <button
           className="btn btn-primary"
+          disabled={!loaded}
           onClick={() => {
             setEditId("");
             setTitle("");
@@ -151,9 +153,7 @@ export function ClassroomWorkspace() {
         <Link href="/admin">Administration</Link>
       </nav>
       {error && (
-        <p role="alert" className="live-error">
-          {error}
-        </p>
+        <div className="live-error"><p role="alert">{error}</p>{!loaded&&<button className="btn btn-outline mt-3" onClick={()=>void load()}>Réessayer le chargement</button>}</div>
       )}
       {editing && (
         <form onSubmit={save} className="live-card my-8 space-y-5">
@@ -416,7 +416,7 @@ export function ClassroomWorkspace() {
           </article>
         ))}
       </div>
-      {!courses.length && !editing && (
+      {loaded && !courses.length && !editing && (
         <div className="live-card mt-8">
           <h2 className="text-2xl font-semibold">Votre premier cours</h2>
           <p className="text-slate mt-3">

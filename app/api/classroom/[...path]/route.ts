@@ -3,7 +3,7 @@ import { currentLocalAdmin } from "@/lib/local-auth";
 import { admin, configured, liveTrainer } from "@/lib/server";
 import { sameOrigin } from "@/lib/same-origin";
 import { LiveDomainError, liveErrorResponse } from "@/lib/live-errors";
-import { liveStore } from "@/lib/live-store";
+import { liveAvailable,liveStore } from "@/lib/live-store";
 import { pdfBytes, uploadPdf } from "@/lib/classroom-materials";
 import * as classroom from "@/lib/classroom";
 export const runtime = "nodejs";
@@ -53,6 +53,7 @@ export async function GET(
       result = { materials: await classroom.materials() };
     } else if (p[0] === "quizzes" && p.length === 1) {
       const user = await requireAdmin();
+      if(!liveAvailable)throw new LiveDomainError('UNAVAILABLE','Configurez Supabase pour utiliser les quiz et les classes en ligne.',503);
       const quizzes = await liveStore.listQuizzes(configured ? user : null);
       result = {
         quizzes: quizzes

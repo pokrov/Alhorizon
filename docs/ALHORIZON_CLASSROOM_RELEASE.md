@@ -73,3 +73,10 @@ Le guide exact de configuration est `docs/SUPABASE_CLASSROOM_SETUP.md`. La migra
 Les PDF sont affichés par PDF.js, avec un worker local de la même version. La page projetée ne contient pas les contrôles administrateur ou les bonnes réponses avant révélation. Les quiz sont copiés dans l’instantané de classe au lancement ; les éditions ultérieures du quiz source ne modifient pas la séance en cours.
 
 Limites restantes : PPTX à convertir en PDF avant import ; pas de test sur téléphone physique ni de test hébergé ; traductions complètes, rapports/exports spécifiques Classroom et autres exigences du cahier des charges global ne sont pas tous réalisés. Les anciens exports quiz restent disponibles dans le module historique. Aucun déploiement public dans cette session. Le parcours média passe aussi sous WebKit 27.2 (automatisation, pas un iPhone physique). Les tests supplémentaires vérifient le refus d’import PDF invalide/non administrateur, le téléchargement complet explicitement autorisé, le maintien des permissions de la séance après édition du cours source, la pause/reprise du quiz et l’expiration serveur.
+
+
+## Diagnostic de la configuration en ligne
+
+Le contexte Production Netlify ne contient toujours aucune des trois variables Supabase. L’API de quiz tentait le stockage SQLite indisponible et affichait une erreur générique. L’espace administrateur affiche désormais une page de configuration explicite, sans faux état « premier cours » ni action de création active. L’API quiz retourne 503 avec un message compréhensible.
+
+Vérifications : build et lint passent ; `node scripts/test-classroom-unconfigured.mjs` passe avec les mêmes modes de stockage que Netlify sans Supabase (test local), ainsi que le parcours de classe local. L’activation du stockage hébergé reste nécessaire ; cette correction ne configure pas Supabase.

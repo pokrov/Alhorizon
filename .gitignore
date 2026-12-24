@@ -8,3 +8,9 @@ node_modules/
 
 .netlify/
 .env
+
+# Rendered PDF review images
+tmp/pdfs/
+
+# Private rehearsal screenshots can contain invitations
+output/verification/

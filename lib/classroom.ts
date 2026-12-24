@@ -192,6 +192,13 @@ export async function materials() {
     bytes: r.data.bytes,
   }));
 }
+// Only expose a summary: invitation and participant credentials stay server-side.
+export async function sessions() {
+  return (await listRecords<ClassSession>("session")).map(({ data: s }) => ({
+    id: s.id, title: s.course.title, state: s.state,
+    count: s.people.length, createdAt: s.createdAt,
+  }));
+}
 export async function saveCourse(input: unknown, id?: string) {
   const data = courseSchema.parse(input);
   for (const a of data.activities)

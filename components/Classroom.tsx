@@ -28,6 +28,7 @@ function Brand() {
 export function ClassroomWorkspace() {
   const router = useRouter();
   const [courses, setCourses] = useState<Course[]>([]),
+    [sessions, setSessions] = useState<{id:string;title:string;state:string;count:number;createdAt:string}[]>([]),
     [loaded,setLoaded]=useState(false),
     [materials, setMaterials] = useState<
       { id: string; name: string; pages: number }[]
@@ -50,6 +51,8 @@ export function ClassroomWorkspace() {
   );
   useEffect(() => {
     void load();
+    void liveRequest<{sessions:typeof sessions}>("/api/classroom/sessions")
+      .then((r) => setSessions(r.sessions)).catch((e) => setError(e.message));
     void liveRequest<{ materials: typeof materials }>(
       "/api/classroom/materials",
     )
@@ -153,6 +156,7 @@ export function ClassroomWorkspace() {
           className="btn btn-primary"
           disabled={!loaded}
           onClick={() => {
+            setUploadMessage("");
             setEditId("");
             setTitle("");
             setDescription("");
@@ -170,6 +174,16 @@ export function ClassroomWorkspace() {
       {error && (
         <div className="live-error"><p role="alert">{error}</p>{!loaded&&<button className="btn btn-outline mt-3" onClick={()=>void load()}>Réessayer le chargement</button>}</div>
       )}
+      {!editing && <div className="classroom-start-guide mt-7" aria-label="Les étapes de votre séance">
+        <div><span>1</span><strong>Choisir un cours</strong><p>Vos PDF et quiz sont réunis dans sa chronologie.</p></div>
+        <div><span>2</span><strong>Inviter le groupe</strong><p>Affichez le QR code. Un prénom suffit pour rejoindre.</p></div>
+        <div><span>3</span><strong>Animer à votre rythme</strong><p>Présentez les pages, lancez un quiz, puis échangez.</p></div>
+      </div>}
+      {!editing && sessions.some((s) => s.state !== "completed") && <section className="live-card mt-7" aria-label="Classes à retrouver">
+        <h2 className="text-xl font-semibold">Retrouver une classe</h2>
+        <p className="text-slate mt-2">Reprenez votre séance après avoir fermé un onglet.</p>
+        {sessions.filter((s) => s.state !== "completed").slice(0, 6).map((s) => <div key={s.id} className="classroom-session-row"><div><strong>{s.title}</strong><p className="text-sm text-slate">{s.state === "lobby" ? "En attente" : s.state === "paused" ? "En pause" : "En direct"} · {s.count} participant(s)</p></div><Link className="btn btn-outline" href={"/admin/live/sessions/"+s.id}>Ouvrir la classe</Link></div>)}
+      </section>}
       {editing && (
         <form onSubmit={save} className="live-card my-8 space-y-5">
           <h2 className="text-2xl font-semibold">Préparer un cours</h2>
@@ -526,6 +540,7 @@ export function ClassroomRoom({
 }) {
   const [state, setState] = useState<State | null>(null),
     [error, setError] = useState(""),
+    [connectionError, setConnectionError] = useState(""),
     [connected, setConnected] = useState(false),
     [busy, setBusy] = useState(false),
     [token, setToken] = useState(""),
@@ -540,10 +555,11 @@ export function ClassroomRoom({
         .then((r) => {
           setState(r);
           setConnected(true);
+          setConnectionError("");
         })
         .catch((e) => {
           setConnected(false);
-          setError(e.message);
+          setConnectionError(e.message);
         }),
     [id, admin],
   );
@@ -599,6 +615,7 @@ export function ClassroomRoom({
           {error}
         </p>
       )}
+      {connectionError && <p role="status" className="live-notice mb-4">Connexion en cours de rétablissement. {connectionError}</p>}
       {!state ? (
         <p role="status">Chargement de la classe…</p>
       ) : (
@@ -611,7 +628,7 @@ export function ClassroomRoom({
               </p>
               <h1 className="h2 mt-3">{state.course.title}</h1>
             </div>
-            <p>{state.count} participant(s)</p>
+            <p className="classroom-count">{state.count} participant(s)</p>
           </header>
           {admin && (
             <div className="live-card mt-6 flex flex-wrap gap-3">
@@ -675,21 +692,24 @@ export function ClassroomRoom({
             </div>
           )}
           <div
-            className={`grid ${admin ? "lg:grid-cols-[230px_1fr_250px]" : ""} gap-6 mt-7`}
+            className={`grid ${admin ? "xl:grid-cols-[minmax(0,1fr)_280px]" : ""} gap-6 mt-7`}
           >
             {admin && (
-              <aside className="live-card">
+              <aside className="live-card classroom-timeline xl:col-span-2">
                 <h2 className="font-semibold mb-4">Chronologie</h2>
+                <div className="classroom-timeline-items">
                 {state.timeline?.map((a, i) => (
                   <button
                     key={a.id}
                     disabled={busy || state.session.state !== "live"}
-                    className={`block text-left w-full p-3 border-b ${i === state.session.activity_index ? "text-blue font-semibold" : ""}`}
+                    aria-current={i === state.session.activity_index ? "step" : undefined}
+                    className={`text-left p-3 border ${i === state.session.activity_index ? "text-blue font-semibold" : ""}`}
                     onClick={() => act({ action: "activity", index: i })}
                   >
                     {i + 1}. {a.title}
                   </button>
                 ))}
+                </div>
               </aside>
             )}
             <section
@@ -731,13 +751,15 @@ export function ClassroomRoom({
                   </h2>
                   <p className="text-slate mt-5">
                     {state.session.state === "lobby"
-                      ? "L’administrateur commencera bientôt."
+                      ? "Vous êtes bien connecté. Gardez cette page ouverte : le formateur va commencer."
                       : state.session.state === "paused"
                         ? "La présentation reprendra dans un instant."
                         : "La séance est terminée."}
                   </p>
+                  {state.session.state === "completed" && <div className="classroom-completion mt-6"><strong>Bravo pour ce premier pas !</strong><p className="mt-2">Retenez trois gestes : demander clairement, vérifier, protéger vos données.</p>{state.person && <p className="mt-3">Votre score : {state.person.score || 0} points. Le plus important reste ce que vous avez appris.</p>}{admin && <Link className="btn btn-primary mt-4" href="/admin/live">Retour aux cours</Link>}</div>}
                 </>
               )}
+              {admin && state.session.state === "live" && state.timeline && state.session.activity_index + 1 < state.timeline.length && <div className="classroom-next-activity"><div><p className="text-sm text-slate">Étape suivante</p><strong>{state.timeline[state.session.activity_index + 1].title}</strong></div><button className="btn btn-primary" disabled={busy} onClick={() => act({action:"activity",index:state.session.activity_index + 1})}>Activité suivante</button></div>}
               {state.questions.map((q) => (
                 <blockquote
                   key={q.id}
@@ -810,15 +832,16 @@ export function ClassroomRoom({
                   />
                 )}
                 {token && (
-                  <a
+                  <><button type="button" className="btn btn-primary mt-3 w-full" onClick={async () => {try {await navigator.clipboard.writeText(location.origin+"/class/"+token);setNotice("Lien d’invitation copié.");}catch {setNotice("Ouvrez l’invitation puis copiez son adresse.");}}}>Copier le lien d’invitation</button><a
                     className="text-blue break-all text-sm"
                     href={"/class/" + token}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     Ouvrir l’invitation
-                  </a>
+                  </a><p role="status" className="text-sm mt-2">{notice}</p></>
                 )}
+                {!token && state.session.state !== "completed" && <p className="live-notice mt-4">Pour afficher un nouveau QR code, cliquez sur « Régénérer l’invitation ». Les personnes déjà connectées restent dans la classe.</p>}
                 <p className="mt-4 text-sm text-slate">
                   L’invitation expire après 24 heures. Sa régénération révoque
                   l’ancien QR.

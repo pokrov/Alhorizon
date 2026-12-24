@@ -6,6 +6,7 @@ export type ClassroomState = Awaited<ReturnType<typeof state>>;
 export function PdfSlide({ url, label }: { url: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null),
     [error, setError] = useState(""),
+    [attempt, setAttempt] = useState(0),
     [ready, setReady] = useState(false);
   useEffect(() => {
     let stopped = false;
@@ -61,15 +62,13 @@ export function PdfSlide({ url, label }: { url: string; label: string }) {
       destroy?.();
       host?.replaceChildren();
     };
-  }, [url, label]);
+  }, [url, label, attempt]);
   return (
     <div className="classroom-pdf">
       <div ref={ref} />
       {!ready && !error && <p role="status">Chargement de la page…</p>}
       {error && (
-        <p role="alert" className="live-error">
-          {error}
-        </p>
+        <div role="alert" className="live-error"><p>{error}</p><button className="btn btn-outline mt-3" onClick={() => setAttempt((n) => n + 1)}>Réessayer l’affichage</button></div>
       )}
     </div>
   );
@@ -212,6 +211,7 @@ export function ClassroomActivity({
           {question && (
             <>
               <h3 className="text-2xl font-semibold my-5">{question.text}</h3>
+              {mode === "participant" && !quiz.answered && run?.state === "active" && seconds !== 0 && <p className="classroom-answer-hint mb-4">{["single","true_false","poll"].includes(question.type) ? "Touchez une réponse pour l’enregistrer." : question.type === "multiple" ? "Cochez vos réponses, puis appuyez sur « Valider mes réponses »." : "Prenez votre temps, puis envoyez votre réponse."}</p>}
               <LiveQuestionInput
                 key={question.id}
                 question={question}
@@ -232,6 +232,7 @@ export function ClassroomActivity({
                     : ""}
                 </p>
               )}
+              {mode === "participant" && !quiz.answered && (seconds === 0 || run?.state === "locked") && <p role="status" className="live-notice mt-4">Les réponses sont fermées. Le formateur va afficher la correction.</p>}
               {run?.state === "results" && question.explanation && (
                 <p className="mt-5 text-slate">{question.explanation}</p>
               )}
@@ -281,7 +282,7 @@ export function ClassroomActivity({
               </p>
             </div>
           )}
-          {!admin && !question && <p>Le quiz commencera bientôt.</p>}
+          {!admin && !question && <p className="live-notice">Le quiz commencera bientôt. Gardez cette page ouverte : la première question apparaîtra ici.</p>}
           {admin &&
             quiz.pending?.map((r) => (
               <div key={r.id} className="border-t mt-4 pt-4">

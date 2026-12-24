@@ -45,7 +45,10 @@ export async function GET(
   try {
     const p = (await params).path;
     let result;
-    if (p[0] === "courses" && p.length === 1) {
+    if (p[0] === "sessions" && p.length === 1) {
+      await requireAdmin();
+      result = { sessions: await classroom.sessions() };
+    } else if (p[0] === "courses" && p.length === 1) {
       await requireAdmin();
       result = { courses: await classroom.courses() };
     } else if (p[0] === "materials" && p.length === 1) {

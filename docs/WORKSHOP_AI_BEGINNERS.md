@@ -1,6 +1,6 @@
 # Atelier de découverte de l’IA
 
-## Séance du 24 décembre 2026
+## Séance pilote de décembre 2026
 
 Public : six adultes débutants. Langue : français. Durée indicative : 60 à 75 minutes, à adapter aux échanges.
 
@@ -18,7 +18,7 @@ Les trois quiz comportent cinq questions chacun. Ils utilisent les neuf formats 
 - Choisir « Premiers pas avec l’IA - atelier découverte », puis « Démarrer une classe ». Une classe vide peut aussi avoir été préparée pour cette séance.
 - Afficher le QR, ouvrir le projecteur sur l’écran du groupe et attendre les six connexions avant « Commencer ».
 - La chronologie est horizontale. « Activité suivante » passe au support ou quiz suivant ; verrouiller ou révéler une question active avant de quitter un quiz.
-- Pendant un PDF : les pages suivent les commandes du formateur. L’exploration facultative reste limitée aux pages déjà publiées.
+- Pendant un PDF : les pages suivent les commandes du formateur. Sur téléphone, « + Agrandir » permet de zoomer et de faire glisser la page. L’exploration facultative reste limitée aux pages déjà publiées.
 - Pour chaque quiz : « Lancer le quiz », attendre les réponses, « Révéler les résultats », expliquer, puis « Question suivante ».
 - Les textes libres et mots doivent être approuvés avant leur publication. Les questions des apprenants passent également par la validation du formateur.
 - Une pause fige le temps restant. « Reprendre » relance la séance.
@@ -38,3 +38,7 @@ Source : `content/ai-basics-workshop.json`. Générateur : `scripts/build-ai-wor
 La préparation porte sur les fonctions de classe existantes : PDF privé, pages synchronisées, neuf formats de quiz, score serveur, modération, invitations, projecteur, pause, reconnexion et fin. Les fonctions de génération IA de quiz nécessitent une clé fournisseur configurée ; les quiz de cet atelier sont déjà rédigés et n’en dépendent pas. L’import PPTX direct, une traduction intégrale et un rapport de présence Classroom exportable ne font pas partie de cette livraison. Le fichier doit être converti en PDF avant import.
 
 Les tests automatisés sur téléphone simulé ne remplacent pas un essai sur les six téléphones physiques et leur réseau réel.
+
+## Vérification hébergée du 25 décembre 2026
+
+Connexion réelle avec le nouveau mot de passe vérifiée. Les trois quiz sont publiés, les trois PDF privés importés et le cours de neuf activités enregistré sur le site en ligne. Une répétition avec six navigateurs indépendants a enregistré 90 réponses sur les neuf formats et reçu 954 notifications Realtime. Les permissions PDF par page, la synchronisation projecteur/mobile, le rafraîchissement, la pause/reprise, les doublons, les réponses cachées, la modération, la rotation du lien et la clôture passent. La classe de répétition est terminée ; une salle d’attente distincte et vide est préparée. Aucun test avec six téléphones physiques n’a été effectué.

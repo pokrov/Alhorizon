@@ -1,6 +1,6 @@
 "use client";
 import { useClassroomUpdates } from "./useClassroomUpdates";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -538,6 +538,7 @@ export function ClassroomRoom({
   id: string;
   admin?: boolean;
 }) {
+  const activityRef = useRef<HTMLElement>(null);
   const [state, setState] = useState<State | null>(null),
     [error, setError] = useState(""),
     [connectionError, setConnectionError] = useState(""),
@@ -578,6 +579,15 @@ export function ClassroomRoom({
       void QRCode.toDataURL(location.origin + "/class/" + token).then(setQr);
   }, [token]);
   useClassroomUpdates(id, refresh);
+  const activityId = state?.activity?.id, questionId = state?.quiz?.question?.id;
+  useEffect(() => {
+    if (admin || !activityId) return;
+    const frame = requestAnimationFrame(() => {
+      activityRef.current?.focus({ preventScroll: true });
+      activityRef.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [admin, activityId, questionId]);
   async function act(body: unknown) {
     setBusy(true);
     setError("");
@@ -713,6 +723,9 @@ export function ClassroomRoom({
               </aside>
             )}
             <section
+              ref={activityRef}
+              tabIndex={-1}
+              aria-label="Activité de la classe"
               className="live-card min-h-64"
               dir={state.course.language === "ar" ? "rtl" : "ltr"}
             >

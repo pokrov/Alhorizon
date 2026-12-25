@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { LiveQuestionInput } from "./LiveClient";
 import type { state } from "@/lib/classroom";
 export type ClassroomState = Awaited<ReturnType<typeof state>>;
-export function PdfSlide({ url, label }: { url: string; label: string }) {
+export function PdfSlide({ url, label, allowZoom = true }: { url: string; label: string; allowZoom?: boolean }) {
   const ref = useRef<HTMLDivElement>(null),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0),
+    [zoom, setZoom] = useState(1),
     [ready, setReady] = useState(false);
   useEffect(() => {
     let stopped = false;
@@ -62,14 +63,17 @@ export function PdfSlide({ url, label }: { url: string; label: string }) {
       destroy?.();
       host?.replaceChildren();
     };
-  }, [url, label, attempt]);
+  }, [url, label, attempt, zoom]);
   return (
-    <div className="classroom-pdf">
-      <div ref={ref} />
+    <div>
+      {allowZoom && <div className="classroom-pdf-tools mb-3"><div className="flex flex-wrap items-center gap-2"><button type="button" className="btn btn-outline" disabled={zoom <= 1} aria-label="Réduire le PDF" onClick={() => setZoom((v) => Math.max(1, v - 0.5))}>−</button><span aria-live="polite">{Math.round(zoom * 100)} %</span><button type="button" className="btn btn-outline" disabled={zoom >= 3} aria-label="Agrandir le PDF" onClick={() => setZoom((v) => Math.min(3, v + 0.5))}>+ Agrandir</button></div><p className="text-sm text-slate mt-2">Agrandissez puis faites glisser la page pour lire.</p></div>}
+      <div className="classroom-pdf" style={{overflowX:"auto"}}>
+      <div ref={ref} style={{width:`${zoom * 100}%`,minWidth:"100%"}} />
       {!ready && !error && <p role="status">Chargement de la page…</p>}
       {error && (
         <div role="alert" className="live-error"><p>{error}</p><button className="btn btn-outline mt-3" onClick={() => setAttempt((n) => n + 1)}>Réessayer l’affichage</button></div>
       )}
+      </div>
     </div>
   );
 }
@@ -193,6 +197,7 @@ export function ClassroomActivity({
             )}
           </div>
           <PdfSlide
+            allowZoom={mode !== "presenter"}
             url={`/api/classroom/sessions/${id}/pdf/${pdf.id}?page=${page}`}
             label={`Page ${page} : ${pdf.name}`}
           />
